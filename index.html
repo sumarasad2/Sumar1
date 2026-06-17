@@ -1,0 +1,2270 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="theme-color" content="#059669"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="الكشف العقاري"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<title>الكشف العقاري</title>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icons/icon-192x192.png"/>
+
+<style>
+@font-face {
+  font-family: 'Cairo';
+  src: local('Cairo'), local('Cairo-Regular');
+  font-weight: 400;
+}
+/* Embed Google Fonts as data — fallback to system Arabic fonts offline */
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --em:    #10b981;
+  --em2:   #059669;
+  --em3:   #0d9488;
+  --gold:  #d4af37;
+  --blue:  #3b82f6;
+  --red:   #ef4444;
+  --orange:#f59e0b;
+  --purple:#8b5cf6;
+  --r:     11px;
+  --r2:    16px;
+}
+
+[data-theme="dark"] {
+  --bg:    #111318;
+  --surf:  #1a1d23;
+  --surf2: #1e2128;
+  --bord:  rgba(255,255,255,0.07);
+  --bord2: rgba(255,255,255,0.10);
+  --t1:    #e8eaf0;
+  --t2:    #8e95a8;
+  --t3:    #52596b;
+  --shadow:0 2px 12px rgba(0,0,0,.4);
+}
+[data-theme="light"] {
+  --bg:    #f2f3f5;
+  --surf:  #ffffff;
+  --surf2: #f8f9fa;
+  --bord:  rgba(0,0,0,0.08);
+  --bord2: rgba(0,0,0,0.12);
+  --t1:    #1a1d23;
+  --t2:    #52596b;
+  --t3:    #9ca3af;
+  --shadow:0 2px 8px rgba(0,0,0,.08);
+}
+
+html, body {
+  height: 100%;
+  font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
+  direction: rtl;
+  background: var(--bg);
+  color: var(--t1);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+[data-theme="dark"] body {
+  background: #111318;
+}
+
+/* ─── CANVAS PARTICLES ─── */
+#canvas {
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 0;
+  width: 100%; height: 100%;
+  display: none; /* disabled for cleaner UI */
+}
+
+#app { position: relative; z-index: 1; min-height: 100vh; }
+
+/* ─── HEADER ─── */
+.hdr {
+  position: sticky; top: 0; z-index: 200;
+  background: var(--surf);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid var(--bord2);
+  box-shadow: 0 1px 24px rgba(0,0,0,.2);
+}
+.hdr-inner {
+  max-width: 1100px; margin: 0 auto;
+  padding: 12px 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.logo-wrap {
+  display: flex; align-items: center; gap: 11px;
+}
+.logo-icon {
+  width: 42px; height: 42px; border-radius: 13px; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--em), var(--em3));
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 20px; position: relative;
+  box-shadow: 0 4px 16px rgba(16,185,129,.4);
+}
+.logo-ring { display: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.brand-t { font-size: 19px; font-weight: 800; color: var(--t1); }
+.brand-s { font-size: 13px; color: var(--t2); margin-top: 1px; }
+.hdr-btns { display: flex; align-items: center; gap: 7px; }
+
+.today-pill {
+  display: flex; align-items: center; gap: 5px;
+  padding: 5px 11px; border-radius: 20px;
+  background: rgba(16,185,129,.12); border: 1px solid rgba(16,185,129,.3);
+  color: var(--em); font-size: 13px; font-weight: 700;
+  animation: todayPulse 2.5s ease-in-out infinite;
+}
+@keyframes todayPulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(16,185,129,.3); }
+  50%      { box-shadow: 0 0 0 5px rgba(16,185,129,0); }
+}
+
+.ib {
+  width: 36px; height: 36px; border-radius: 9px;
+  border: 1px solid var(--bord2); background: var(--surf2);
+  color: var(--t2); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .2s; font-size: 16px;
+}
+.ib:hover, .ib.on { background: rgba(16,185,129,.14); color: var(--em); border-color: rgba(16,185,129,.4); }
+
+.btn-new {
+  display: flex; align-items: center; gap: 7px;
+  padding: 10px 18px; border: none; border-radius: 10px;
+  background: linear-gradient(135deg, var(--em), var(--em3));
+  color: #fff; font-family: inherit; font-size: 15px; font-weight: 700;
+  cursor: pointer; white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(16,185,129,.4);
+  transition: all .2s;
+}
+.btn-new:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(16,185,129,.5); }
+.btn-new:active { transform: translateY(0); }
+
+/* ─── HERO ─── */
+.hero {
+  background: var(--surf2); border-bottom: 1px solid var(--bord);
+  position: relative; overflow: hidden;
+}
+.hero::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 80% 50%, rgba(16,185,129,.05), transparent 70%);
+  pointer-events: none;
+}
+.hero-inner {
+  max-width: 1100px; margin: 0 auto;
+  padding: 16px; display: flex; align-items: center;
+  justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.stat-cards { display: flex; gap: 10px; flex-wrap: wrap; flex: 1; }
+.stat-card {
+  display: flex; align-items: center; gap: 11px;
+  padding: 13px 15px; border-radius: var(--r2);
+  background: var(--surf); border: 1px solid var(--bord2);
+  backdrop-filter: blur(10px); min-width: 130px; flex: 1;
+  transition: transform .2s;
+}
+.stat-card:hover { transform: translateY(-2px); }
+.stat-ico {
+  width: 42px; height: 42px; border-radius: 11px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 20px;
+  background: var(--surf2);
+}
+.stat-v { font-size: 30px; font-weight: 900; color: var(--t1); line-height: 1; }
+.stat-l { font-size: 14px; color: var(--t2); margin-top: 3px; }
+.stat-card { background: var(--surf) !important; }
+.stat-sub { font-size: 13px; color: var(--em); margin-top: 1px; font-weight: 700; }
+
+.ring-wrap { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.ring-box { position: relative; width: 88px; height: 88px; }
+.ring-box svg { position: absolute; top: 0; left: 0; transform: rotate(-90deg); }
+.ring-num {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.ring-num .rv { font-size: 22px; font-weight: 900; color: var(--t1); line-height: 1; }
+.ring-num .rl { font-size: 10px; color: var(--t2); }
+.ring-label { text-align: center; }
+.ring-label .rlv { font-size: 24px; font-weight: 900; color: var(--t1); line-height: 1; }
+.ring-label .rls { font-size: 11px; color: var(--t2); }
+
+/* ─── TABS ─── */
+.tabs-bar {
+  max-width: 1100px; margin: 16px auto 0;
+  padding: 0 16px;
+  display: flex; align-items: center; gap: 10px;
+}
+.tabs-pill {
+  display: flex; gap: 4px; flex: 1;
+  background: var(--surf); border: 1px solid var(--bord2);
+  border-radius: var(--r2); padding: 4px;
+}
+.tab-btn {
+  flex: 1; padding: 9px 12px; border: none; background: transparent;
+  color: var(--t2); cursor: pointer; border-radius: 12px;
+  font-family: inherit; font-size: 15px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  transition: all .2s; white-space: nowrap;
+}
+.tab-btn:hover { background: rgba(16,185,129,.08); color: var(--t1); }
+.tab-btn.active {
+  background: var(--em);
+  color: #fff;
+}
+.tbadge {
+  font-size: 10px; font-weight: 800; padding: 1px 7px; border-radius: 20px;
+  background: rgba(59,130,246,.2); color: var(--blue); border: 1px solid rgba(59,130,246,.2);
+}
+.tab-btn.active .tbadge { background: rgba(255,255,255,.25); color: #fff; border-color: transparent; }
+.tbadge.g { background: rgba(16,185,129,.2); color: var(--em); }
+.tab-tools { display: flex; gap: 7px; }
+
+/* ─── FILTER PANEL ─── */
+.filter-panel {
+  max-width: 1100px; margin: 0 auto; padding: 0 16px;
+  overflow: hidden; max-height: 0;
+  transition: max-height .3s cubic-bezier(.4,0,.2,1);
+}
+.filter-panel.open { max-height: 180px; }
+.filter-inner {
+  display: flex; gap: 8px; flex-wrap: wrap;
+  padding: 12px 0; border-bottom: 1px solid var(--bord);
+}
+.search-box {
+  flex: 1; min-width: 180px; position: relative; display: flex; align-items: center;
+}
+.search-box .sico { position: absolute; right: 10px; color: var(--t3); font-size: 14px; pointer-events: none; }
+.search-inp {
+  width: 100%; padding: 10px 34px 10px 10px;
+  border: 1px solid var(--bord2); border-radius: var(--r);
+  background: var(--surf); color: var(--t1);
+  font-family: inherit; font-size: 16px; outline: none;
+}
+.search-inp:focus { border-color: var(--em); box-shadow: 0 0 0 3px rgba(16,185,129,.1); }
+.search-clr {
+  position: absolute; left: 8px; border: none; background: none;
+  color: var(--t3); cursor: pointer; font-size: 14px;
+  display: flex; align-items: center; justify-content: center; padding: 3px;
+}
+.fsel {
+  padding: 10px 14px; border: 1px solid var(--bord2); border-radius: var(--r);
+  background: var(--surf); color: var(--t1);
+  font-family: inherit; font-size: 15px; outline: none; cursor: pointer;
+}
+.fsel:focus { border-color: var(--em); }
+.btn-clr {
+  padding: 9px 14px; border: 1px dashed var(--em);
+  border-radius: var(--r); background: rgba(16,185,129,.05);
+  color: var(--em); font-family: inherit; font-size: 12px;
+  font-weight: 700; cursor: pointer;
+}
+.btn-clr:hover { background: rgba(16,185,129,.12); }
+
+/* ─── MAIN ─── */
+.main { max-width: 1100px; margin: 16px auto 80px; padding: 0 16px; }
+
+/* ─── DAY SECTIONS ─── */
+.day-section { margin-bottom: 14px; }
+
+.day-accordion {
+  border-radius: var(--r2);
+  border: 1px solid var(--bord2);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  transition: box-shadow .2s;
+}
+.day-accordion:hover { box-shadow: 0 4px 16px rgba(0,0,0,.14); }
+
+.day-header {
+  display: flex; align-items: center; gap: 10px;
+  padding: 13px 16px; cursor: pointer;
+  background: var(--surf);
+  user-select: none; -webkit-user-select: none;
+  transition: background .15s;
+}
+.day-header:active { background: var(--surf2); }
+
+.day-dot {
+  width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  background: var(--day-clr, #10b981);
+}
+.day-name {
+  font-size: 19px; font-weight: 800; color: var(--t1);
+  flex: 1;
+}
+.day-count {
+  font-size: 14px; font-weight: 700; padding: 4px 12px; border-radius: 6px;
+  background: var(--surf2);
+  color: var(--t2);
+  border: 1px solid var(--bord2);
+}
+.today-tag {
+  font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 6px;
+  background: rgba(16,185,129,.1);
+  color: var(--em);
+  border: 1px solid rgba(16,185,129,.25);
+}
+.day-chevron {
+  font-size: 16px; color: var(--t3);
+  transition: transform .3s ease;
+  flex-shrink: 0;
+}
+.day-accordion.collapsed .day-chevron { transform: rotate(-90deg); }
+
+.day-body {
+  background: var(--surf2);
+  border-top: 1px solid rgba(128,128,128,.15);
+  overflow: hidden;
+  max-height: 9999px;
+  transition: max-height .35s cubic-bezier(.4,0,.2,1), padding .25s;
+  padding: 14px;
+}
+.day-accordion.collapsed .day-body {
+  max-height: 0 !important;
+  padding-top: 0; padding-bottom: 0;
+}
+.day-empty {
+  text-align: center; padding: 18px 0;
+  color: var(--t3); font-size: 13px; font-weight: 600;
+}
+
+/* ─── CARDS GRID ─── */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+  gap: 13px;
+}
+.cards-grid.list-view { grid-template-columns: 1fr; }
+
+/* ─── APPOINTMENT CARD ─── */
+.acard {
+  background: var(--surf); border: 1px solid var(--bord2);
+  border-radius: var(--r2); padding: 18px;
+  position: relative; overflow: hidden;
+  backdrop-filter: blur(12px);
+  transition: transform .25s, box-shadow .25s, border-color .25s;
+  animation: cardIn .3s ease both;
+}
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.acard:hover {
+  transform: translateY(-3px);
+  border-color: rgba(16,185,129,.3);
+  box-shadow: 0 14px 36px rgba(0,0,0,.2), 0 0 0 1px rgba(16,185,129,.12);
+}
+.acard-glow { display: none; }
+.acard-strip {
+  position: absolute; top: 0; right: 0;
+  width: 3px; height: 100%;
+  border-radius: 0 var(--r2) var(--r2) 0;
+  opacity: .5;
+}
+.acard.done { border-color: rgba(16,185,129,.25); }
+.done-badge {
+  position: absolute; top: 11px; left: 11px;
+  background: var(--surf2); color: var(--em);
+  font-size: 12px; font-weight: 800;
+  padding: 4px 10px; border-radius: 6px;
+  display: flex; align-items: center; gap: 3px;
+  border: 1px solid rgba(16,185,129,.3);
+}
+.acard-head {
+  display: flex; align-items: flex-start;
+  justify-content: space-between; margin-bottom: 11px; gap: 7px;
+}
+.acard-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.tag {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 15px; font-weight: 700; padding: 7px 13px; border-radius: 20px;
+}
+.tag-day  { background: var(--surf2); color: var(--t2); border: 1px solid var(--bord2); }
+.tag-area { background: var(--surf2); color: var(--t1); border: 1px solid var(--bord2); font-weight: 600; }
+.acard-acts { display: flex; gap: 4px; flex-shrink: 0; }
+.act-btn {
+  width: 34px; height: 34px; border-radius: 8px;
+  border: 1px solid var(--bord2); background: var(--surf2);
+  color: var(--t2); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; transition: all .2s;
+}
+.act-btn.edit:hover  { background: var(--surf2); color: var(--t1); border-color: var(--bord2); }
+.act-btn.del:hover   { background: rgba(239,68,68,.1);  color: var(--red);  border-color: rgba(239,68,68,.25); }
+.act-btn.conf { background: rgba(239,68,68,.12); color: var(--red); border-color: rgba(239,68,68,.3); animation: shake .25s; }
+.act-btn { font-size: 16px; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 30%{transform:translateX(-3px)} 70%{transform:translateX(3px)} }
+
+.acard-client { display: flex; align-items: center; gap: 11px; margin-bottom: 10px; }
+.avatar {
+  width: 50px; height: 50px; border-radius: 12px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 22px; font-weight: 800;
+  box-shadow: 0 3px 10px rgba(0,0,0,.22);
+}
+.client-name { font-size: 26px; font-weight: 800; color: var(--t1); line-height: 1.2; }
+.client-time { font-size: 15px; color: var(--t3); margin-top: 3px; }
+
+.acard-details { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+.det {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 16px; color: var(--t2);
+  background: transparent; border: 1px solid var(--bord2);
+  padding: 7px 13px; border-radius: 8px;
+}
+[data-theme="light"] .det { background: transparent; }
+.det.full { width: 100%; border-radius: 7px; }
+.det-call {
+  text-decoration: none;
+  color: var(--em) !important;
+  background: transparent !important;
+  border-color: var(--em) !important;
+  font-weight: 800;
+  transition: all .2s;
+  cursor: pointer;
+}
+.det-call:hover, .det-call:active {
+  background: rgba(16,185,129,.1) !important;
+}
+
+.btn-complete {
+  width: 100%; padding: 13px; border: none; border-radius: 10px;
+  background: var(--em);
+  color: #fff; font-family: inherit; font-size: 19px; font-weight: 800;
+  cursor: pointer; position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  transition: background .2s;
+}
+.btn-complete:hover { background: var(--em2); }
+.btn-complete:active { background: var(--em3); }
+
+.btn-restore {
+  width: 100%; padding: 12px; border: 1px solid var(--bord2);
+  border-radius: 10px; background: transparent;
+  color: var(--t2); font-family: inherit; font-size: 19px; font-weight: 700;
+  cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+  transition: all .2s;
+}
+.btn-restore:hover { background: var(--surf2); color: var(--t1); }
+
+/* ─── EMPTY ─── */
+.empty-box {
+  text-align: center; padding: 60px 20px;
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+}
+.empty-orb {
+  width: 84px; height: 84px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(16,185,129,.12), rgba(16,185,129,.03) 70%);
+  border: 1px solid rgba(16,185,129,.15);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 34px; color: rgba(16,185,129,.45);
+  animation: orb 3s ease-in-out infinite;
+}
+@keyframes orb { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
+.empty-t { font-size: 22px; font-weight: 800; color: var(--t1); }
+.empty-s { font-size: 16px; color: var(--t2); max-width: 300px; line-height: 1.7; }
+
+/* ─── MODAL ─── */
+.overlay {
+  position: fixed; inset: 0; z-index: 500;
+  background: rgba(0,0,0,.72); backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px; animation: fadeIn .15s ease;
+}
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+.modal {
+  background: var(--surf2); border: 1px solid var(--bord2);
+  border-radius: 20px; width: 100%; max-width: 500px;
+  box-shadow: 0 28px 70px rgba(0,0,0,.5);
+  animation: slideUp .22s cubic-bezier(.34,1.56,.64,1);
+  overflow: hidden; max-height: 90vh; overflow-y: auto;
+}
+@keyframes slideUp { from{transform:scale(.9) translateY(20px);opacity:0} to{transform:scale(1) translateY(0);opacity:1} }
+.modal-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 15px 18px; border-bottom: 1px solid var(--bord2);
+  background: rgba(16,185,129,.03); position: sticky; top: 0; z-index: 10;
+  backdrop-filter: blur(10px);
+}
+.modal-head-left { display: flex; align-items: center; gap: 9px; }
+.modal-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--em); box-shadow: 0 0 7px var(--em); }
+.modal-title { font-size: 20px; font-weight: 800; color: var(--t1); }
+.modal-close {
+  width: 30px; height: 30px; border-radius: 8px;
+  border: 1px solid var(--bord2); background: transparent;
+  color: var(--t2); cursor: pointer; font-size: 16px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .2s;
+}
+.modal-close:hover { background: rgba(239,68,68,.14); color: var(--red); border-color: rgba(239,68,68,.3); }
+.modal-body { padding: 18px; }
+
+/* ─── FORM ─── */
+.fgrid { display: flex; flex-direction: column; gap: 13px; }
+.frow  { display: flex; gap: 10px; }
+.fi    { display: flex; flex-direction: column; gap: 5px; flex: 1; }
+.fi.full { flex-basis: 100%; }
+.fi label { font-size: 13px; font-weight: 700; color: var(--t2); text-transform: uppercase; letter-spacing: .5px; }
+.fi input, .fi select, .fi textarea {
+  padding: 10px 12px; border: 1px solid var(--bord2); border-radius: var(--r);
+  background: var(--surf); color: var(--t1);
+  font-family: inherit; font-size: 17px; outline: none;
+  transition: border-color .2s; resize: none;
+}
+.fi input:focus, .fi select:focus, .fi textarea:focus {
+  border-color: var(--em); box-shadow: 0 0 0 3px rgba(16,185,129,.1);
+}
+.prio-grp { display: flex; gap: 7px; }
+.prio-btn {
+  flex: 1; padding: 8px 10px; border-radius: var(--r);
+  border: 1px solid var(--bord2); background: var(--surf);
+  color: var(--t2); font-family: inherit; font-size: 14px;
+  font-weight: 700; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  transition: all .2s;
+}
+.pd { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.form-acts { display: flex; gap: 9px; justify-content: flex-end; padding-top: 4px; }
+.btn-save {
+  display: flex; align-items: center; gap: 7px;
+  padding: 10px 20px; border: none; border-radius: var(--r);
+  background: linear-gradient(135deg, var(--em), var(--em3));
+  color: #fff; font-family: inherit; font-size: 17px; font-weight: 800;
+  cursor: pointer; box-shadow: 0 3px 14px rgba(16,185,129,.35);
+  transition: all .2s;
+}
+.btn-save:hover { transform: translateY(-1px); box-shadow: 0 7px 20px rgba(16,185,129,.5); }
+.btn-save:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.btn-cancel {
+  padding: 10px 16px; border: 1px solid var(--bord2);
+  border-radius: var(--r); background: transparent;
+  color: var(--t2); font-family: inherit; font-size: 17px; font-weight: 600; cursor: pointer;
+  display: flex; align-items: center; gap: 6px; transition: all .2s;
+}
+.btn-cancel:hover { background: var(--bord); color: var(--t1); }
+
+/* ─── CONFIRM MODAL ─── */
+.confirm-modal {
+  background: var(--surf2); border: 1px solid var(--bord2);
+  border-radius: 18px; padding: 24px; text-align: center;
+  max-width: 340px; width: 100%;
+  box-shadow: 0 28px 70px rgba(0,0,0,.5);
+  animation: slideUp .22s ease;
+}
+.confirm-icon { font-size: 36px; margin-bottom: 12px; }
+.confirm-t { font-size: 21px; font-weight: 800; color: var(--t1); margin-bottom: 7px; }
+.confirm-s { font-size: 16px; color: var(--t2); line-height: 1.6; margin-bottom: 18px; }
+.confirm-btns { display: flex; gap: 10px; justify-content: center; }
+.btn-danger {
+  padding: 10px 22px; border: none; border-radius: var(--r);
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  color: #fff; font-family: inherit; font-size: 13px; font-weight: 800;
+  cursor: pointer; box-shadow: 0 3px 12px rgba(239,68,68,.35);
+  transition: all .2s;
+}
+.btn-danger:hover { transform: translateY(-1px); }
+
+/* ─── BACKUP SECTION ─── */
+.backup-section {
+  background: var(--surf); border: 1px solid var(--bord2);
+  border-radius: var(--r2); padding: 20px; margin-bottom: 20px;
+}
+.section-title {
+  font-size: 16px; font-weight: 800; color: var(--t1);
+  display: flex; align-items: center; gap: 7px; margin-bottom: 16px;
+  padding-bottom: 11px; border-bottom: 1px solid var(--bord);
+}
+.section-title span { color: var(--em); }
+.backup-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn-backup {
+  display: flex; align-items: center; gap: 7px;
+  padding: 10px 16px; border-radius: var(--r);
+  font-family: inherit; font-size: 16px; font-weight: 700;
+  cursor: pointer; transition: all .2s; border: 1px solid;
+}
+.btn-backup.export {
+  background: rgba(16,185,129,.1); color: var(--em);
+  border-color: rgba(16,185,129,.3);
+}
+.btn-backup.export:hover { background: rgba(16,185,129,.18); }
+.btn-backup.import {
+  background: rgba(59,130,246,.1); color: var(--blue);
+  border-color: rgba(59,130,246,.3);
+}
+.btn-backup.import:hover { background: rgba(59,130,246,.18); }
+.btn-backup.csv {
+  background: rgba(212,175,55,.1); color: var(--gold);
+  border-color: rgba(212,175,55,.3);
+}
+.btn-backup.csv:hover { background: rgba(212,175,55,.18); }
+.backup-info {
+  margin-top: 12px; font-size: 12px; color: var(--t2); line-height: 1.7;
+  background: rgba(255,255,255,.03); border: 1px solid var(--bord);
+  padding: 10px 13px; border-radius: var(--r);
+}
+[data-theme="light"] .backup-info { background: rgba(0,0,0,.03); }
+
+/* ─── STATS ─── */
+.stats-page { display: flex; flex-direction: column; gap: 16px; }
+.sp-card {
+  background: var(--surf); border: 1px solid var(--bord2);
+  border-radius: var(--r2); padding: 20px;
+}
+.sp-title {
+  font-size: 14px; font-weight: 800; color: var(--t1);
+  display: flex; align-items: center; gap: 7px; margin-bottom: 16px;
+  padding-bottom: 11px; border-bottom: 1px solid var(--bord);
+}
+.sp-title .ico { color: var(--em); }
+.area-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap: 11px; }
+.area-card {
+  padding: 13px; border-radius: var(--r);
+  background: rgba(255,255,255,.03); border: 1px solid var(--bord2);
+  transition: transform .2s;
+}
+[data-theme="light"] .area-card { background: rgba(0,0,0,.03); }
+.area-card:hover { transform: translateY(-2px); }
+.area-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; }
+.area-card-name { font-size: 13px; font-weight: 800; }
+.area-nums { display: flex; gap: 14px; margin-bottom: 8px; }
+.anum { font-size: 11px; color: var(--t2); display: flex; align-items: baseline; gap: 3px; }
+.anum b { font-size: 18px; font-weight: 900; font-family: inherit; }
+.bar-track { height: 5px; background: var(--bord); border-radius: 20px; overflow: hidden; }
+.bar-fill  { height: 100%; border-radius: 20px; transition: width .8s ease; }
+.day-bars  { display: flex; flex-direction: column; gap: 10px; }
+.day-row   { display: flex; align-items: center; gap: 11px; }
+.day-lbl   { width: 52px; text-align: right; font-size: 12px; font-weight: 700; color: var(--t2); flex-shrink: 0; }
+.day-track { flex: 1; height: 17px; border-radius: 6px; background: var(--bord); display: flex; overflow: hidden; }
+.day-seg   { height: 100%; transition: width .5s ease; }
+.day-tot   { width: 22px; text-align: left; font-size: 12px; font-weight: 800; color: var(--t1); }
+.legend    { display: flex; gap: 16px; justify-content: center; margin-top: 13px; }
+.leg       { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--t2); font-weight: 700; }
+.leg-dot   { width: 12px; height: 12px; border-radius: 3px; }
+
+/* ─── TOAST ─── */
+#toast-stack {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; gap: 7px; z-index: 1000;
+  align-items: center; pointer-events: none;
+}
+.toast {
+  display: flex; align-items: center; gap: 9px;
+  padding: 11px 16px; border-radius: 13px;
+  font-family: inherit; font-size: 12px; font-weight: 700;
+  box-shadow: 0 8px 28px rgba(0,0,0,.4);
+  pointer-events: all; white-space: nowrap;
+  animation: toastIn .3s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes toastIn { from{transform:translateY(16px) scale(.9);opacity:0} to{transform:translateY(0) scale(1);opacity:1} }
+.toast.ok  { background: rgba(16,185,129,.95); color: #fff; }
+.toast.err { background: rgba(239,68,68,.92);  color: #fff; }
+.toast.inf { background: rgba(59,130,246,.92);  color: #fff; }
+.toast-ico {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: rgba(255,255,255,.22);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.toast-x {
+  border: none; background: rgba(255,255,255,.2); color: #fff;
+  width: 19px; height: 19px; border-radius: 50%; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; font-size: 11px;
+  margin-right: auto; margin-left: 4px;
+  transition: background .2s; flex-shrink: 0;
+}
+.toast-x:hover { background: rgba(255,255,255,.35); }
+
+/* ─── RESPONSIVE ─── */
+@media(max-width: 640px) {
+  .hdr-inner   { padding: 10px 13px; }
+  .brand-s     { display: none; }
+  .today-pill  { display: none; }
+  .hero-inner  { padding: 12px 13px; }
+  .ring-wrap   { display: none; }
+  .stat-card   { min-width: 110px; padding: 10px 12px; }
+  .stat-v      { font-size: 18px; }
+  .tabs-bar    { padding: 0 13px; margin-top: 12px; }
+  .main        { padding: 0 13px; }
+  .cards-grid  { grid-template-columns: 1fr; }
+  .frow        { flex-direction: column; }
+  .btn-new span { display: none; }
+  .btn-new { padding: 9px 13px; }
+  .tab-btn { font-size: 12px; padding: 8px 8px; gap: 4px; }
+}
+@media(max-width: 400px) {
+  .stat-cards  { gap: 7px; }
+  .stat-card   { padding: 9px 10px; gap: 8px; }
+  .stat-ico    { width: 36px; height: 36px; font-size: 16px; }
+}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(16,185,129,.3); border-radius: 5px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(16,185,129,.5); }
+
+/* ─── RING ANIMATE ─── */
+.ring-circle-prog { transition: stroke-dasharray .8s cubic-bezier(.4,0,.2,1); }
+
+/* ─── PRIORITY ─── */
+.prio-btn.act-high   { background:var(--surf2); border-color:var(--bord2); color:var(--t1); font-weight:800; }
+.prio-btn.act-medium { background:var(--surf2); border-color:var(--bord2); color:var(--t1); font-weight:800; }
+.prio-btn.act-low    { background:var(--surf2); border-color:var(--bord2); color:var(--t1); font-weight:800; }
+
+/* ─── LOCATION / MAP ─── */
+.loc-btn {
+  width: 100%; padding: 10px; border: none; border-radius: 10px;
+  background: linear-gradient(135deg,#3b82f6,#6366f1);
+  color: #fff; font-family: inherit; font-size: 13px; font-weight: 800;
+  cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px;
+  margin-top: 8px; position: relative; overflow: hidden;
+  box-shadow: 0 3px 14px rgba(59,130,246,.35); transition: all .2s;
+}
+.loc-btn:hover { transform: translateY(-2px); box-shadow: 0 7px 20px rgba(59,130,246,.5); }
+.loc-btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+
+.loc-badge {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 13px; color: var(--t2);
+  background: transparent; border: 1px solid var(--bord2);
+  padding: 7px 12px; border-radius: 8px; cursor: pointer;
+  transition: all .2s; text-decoration: none;
+}
+.loc-badge:hover { background: var(--surf2); color: var(--t1); }
+.loc-badge.saved { color: var(--em); border-color: rgba(16,185,129,.3); }
+
+.map-modal-body { padding: 0; overflow: hidden; border-radius: 0 0 20px 20px; }
+#map-iframe {
+  width: 100%; height: 400px; border: none; display: block;
+}
+.map-info {
+  padding: 14px 18px; background: var(--surf2);
+  border-top: 1px solid var(--bord2);
+}
+.map-info-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 15px; }
+.map-info-row:last-child { margin-bottom: 0; }
+.map-coords { font-size: 12px; color: var(--t2); font-family: monospace; }
+.map-open-btn {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  width: 100%; padding: 11px; border: none; border-radius: 10px;
+  background: linear-gradient(135deg,#10b981,#0d9488);
+  color: #fff; font-family: inherit; font-size: 13px; font-weight: 800;
+  cursor: pointer; margin-top: 10px;
+  box-shadow: 0 3px 12px rgba(16,185,129,.35); transition: all .2s;
+  text-decoration: none;
+}
+.map-open-btn:hover { transform: translateY(-1px); }
+
+.loc-spinner {
+  width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.35);
+  border-top-color: #fff; border-radius: 50%;
+  animation: spin .7s linear infinite; flex-shrink: 0;
+}
+
+/* Map tab */
+.map-list { display: flex; flex-direction: column; gap: 12px; }
+.map-item {
+  background: var(--surf); border: 1px solid var(--bord2);
+  border-radius: var(--r2); padding: 14px;
+  display: flex; align-items: center; gap: 12px;
+}
+.map-item-avatar {
+  width: 42px; height: 42px; border-radius: 11px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 17px; font-weight: 800;
+}
+.map-item-info { flex: 1; min-width: 0; }
+.map-item-name { font-size: 17px; font-weight: 800; color: var(--t1); }
+.map-item-meta { font-size: 13px; color: var(--t2); margin-top: 2px; }
+.map-item-btns { display: flex; gap: 6px; flex-shrink: 0; }
+.map-view-btn {
+  padding: 7px 12px; border: none; border-radius: 8px;
+  background: linear-gradient(135deg,#3b82f6,#6366f1);
+  color: #fff; font-family: inherit; font-size: 12px; font-weight: 700;
+  cursor: pointer; display: flex; align-items: center; gap: 5px;
+  transition: all .2s;
+}
+.map-view-btn:hover { transform: translateY(-1px); }
+.map-del-loc-btn {
+  padding: 7px 10px; border: 1px solid rgba(239,68,68,.3); border-radius: 8px;
+  background: rgba(239,68,68,.08); color: var(--red);
+  font-family: inherit; font-size: 12px; cursor: pointer; transition: all .2s;
+}
+.map-del-loc-btn:hover { background: rgba(239,68,68,.18); }
+.map-empty {
+  text-align: center; padding: 50px 20px;
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+}
+
+/* ─── NEW: badges, share buttons, status pill ─── */
+.late-badge {
+  position: absolute; top: 11px; left: 11px;
+  background: linear-gradient(135deg,#ef4444,#dc2626);
+  color: #fff; font-size: 12px; font-weight: 800;
+  padding: 4px 10px; border-radius: 6px;
+  display: flex; align-items: center; gap: 3px;
+  box-shadow: 0 3px 10px rgba(239,68,68,.4);
+  animation: latePulse 1.8s ease-in-out infinite;
+}
+@keyframes latePulse {
+  0%,100% { box-shadow: 0 3px 10px rgba(239,68,68,.4); }
+  50%      { box-shadow: 0 3px 14px rgba(239,68,68,.7); }
+}
+.status-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 20px;
+}
+.status-كشف     { background: rgba(59,130,246,.12);  color: #3b82f6; border: 1px solid rgba(59,130,246,.3); }
+.status-تفاوض   { background: rgba(245,158,11,.12);  color: #f59e0b; border: 1px solid rgba(245,158,11,.3); }
+.status-عقد     { background: rgba(139,92,246,.12);  color: #8b5cf6; border: 1px solid rgba(139,92,246,.3); }
+.status-مكتمل   { background: rgba(16,185,129,.12);  color: #10b981; border: 1px solid rgba(16,185,129,.3); }
+
+.share-row {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;
+  margin-top: 8px;
+}
+.share-btn {
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  padding: 9px 6px; border: 1px solid var(--bord2); border-radius: 9px;
+  background: var(--surf2); color: var(--t1);
+  font-family: inherit; font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: all .2s; text-decoration: none;
+}
+.share-btn:hover { transform: translateY(-2px); }
+.share-btn.wa     { background: rgba(37,211,102,.1);  color: #25d366; border-color: rgba(37,211,102,.3); }
+.share-btn.vcard  { background: rgba(59,130,246,.1);  color: #3b82f6; border-color: rgba(59,130,246,.3); }
+.share-btn.client { background: rgba(139,92,246,.1);  color: #8b5cf6; border-color: rgba(139,92,246,.3); }
+
+.route-btn {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border: none; border-radius: 9px;
+  background: linear-gradient(135deg,#f59e0b,#f97316);
+  color: #fff; font-family: inherit; font-size: 14px; font-weight: 800;
+  cursor: pointer; white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(245,158,11,.35);
+  transition: all .2s;
+}
+.route-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(245,158,11,.5); }
+
+.client-history-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 12px; border-radius: 10px;
+  background: var(--surf); border: 1px solid var(--bord2);
+  margin-bottom: 8px;
+}
+.client-history-meta { font-size: 13px; color: var(--t2); }
+.client-history-status { margin-right: auto; }
+
+#toast-stack {
+  position: fixed; bottom: 16px; right: 16px; left: 16px;
+  display: flex; flex-direction: column; gap: 8px; z-index: 9999;
+  pointer-events: none;
+}
+.toast {
+  background: var(--surf2); border: 1px solid var(--bord2);
+  border-radius: 12px; padding: 12px 14px;
+  display: flex; align-items: center; gap: 10px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.3);
+  font-size: 15px; color: var(--t1); font-weight: 600;
+  pointer-events: auto; animation: slideUp .25s ease;
+  max-width: 480px; margin-right: auto;
+}
+.toast .toast-ico {
+  width: 28px; height: 28px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(16,185,129,.15); color: var(--em); font-weight: 800;
+}
+.toast.err .toast-ico { background: rgba(239,68,68,.15); color: var(--red); }
+.toast.inf .toast-ico { background: rgba(59,130,246,.15); color: var(--blue); }
+.toast .toast-x {
+  background: none; border: none; color: var(--t3); cursor: pointer;
+  font-size: 14px; margin-right: auto; padding: 4px;
+}
+</style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<div id="app"></div>
+<div id="toast-stack"></div>
+
+<!-- Confirm modal template -->
+<div id="overlay-confirm" class="overlay" style="display:none">
+  <div class="confirm-modal">
+    <div class="confirm-icon">🗑️</div>
+    <div class="confirm-t" id="conf-title">تأكيد الحذف</div>
+    <div class="confirm-s" id="conf-body">هل أنت متأكد من حذف هذا الموعد؟<br>لا يمكن التراجع عن هذه العملية.</div>
+    <div class="confirm-btns">
+      <button class="btn-cancel" id="conf-cancel" onclick="hideConfirm()">إلغاء</button>
+      <button class="btn-danger" id="conf-ok">نعم، احذف</button>
+    </div>
+  </div>
+</div>
+
+<!-- Main modal -->
+<div id="overlay-main" class="overlay" style="display:none" onclick="overlayClick(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div class="modal-head-left">
+        <div class="modal-dot"></div>
+        <span class="modal-title" id="modal-title">إضافة موعد</span>
+      </div>
+      <button class="modal-close" onclick="hideModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════
+   DATA
+═══════════════════════════════════════════ */
+const DAYS  = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const AREAS = ["عمارة برانية","عمارة جوانية","قيمرية","عقيبة","ساروجة","باب بريد","القصاع"];
+const AREA_HUE  = {"عمارة برانية":"168","عمارة جوانية":"199","قيمرية":"250","عقيبة":"37","ساروجة":"340","باب بريد":"213","القصاع":"24"};
+const AREA_CLR  = {"عمارة برانية":"#10b981","عمارة جوانية":"#06b6d4","قيمرية":"#8b5cf6","عقيبة":"#f59e0b","ساروجة":"#f43f5e","باب بريد":"#3b82f6","القصاع":"#f97316"};
+const DAY_COLORS= ["#10b981","#3b82f6","#8b5cf6","#f59e0b","#f43f5e","#06b6d4","#f97316"];
+const PRIO_CLR  = {high:"#ef4444",medium:"#f59e0b",low:"#10b981"};
+const PRIO_LBL  = {high:"عالية",medium:"متوسطة",low:"منخفضة"};
+
+function genId() { return Math.random().toString(36).slice(2)+Date.now().toString(36); }
+
+let STATE = {
+  apts:  [],
+  done:  [],
+  dark:  true,
+  tab:   "pending",
+  q:     "",
+  fDay:  "الكل",
+  fArea: "الكل",
+  fPrio: "الكل",
+  view:  "grid",
+  showFilters: false,
+};
+
+function loadStorage() {
+  try {
+    const a = localStorage.getItem("re_apts");  if(a) STATE.apts = JSON.parse(a);
+    const d = localStorage.getItem("re_done");  if(d) STATE.done = JSON.parse(d);
+    const t = localStorage.getItem("re_dark");  if(t !== null) STATE.dark = JSON.parse(t);
+  } catch(e) {}
+}
+function persist() {
+  try {
+    localStorage.setItem("re_apts", JSON.stringify(STATE.apts));
+    localStorage.setItem("re_done", JSON.stringify(STATE.done));
+    localStorage.setItem("re_dark", JSON.stringify(STATE.dark));
+  } catch(e) {}
+}
+
+/* ═══════════════════════════════════════════
+   PARTICLES
+═══════════════════════════════════════════ */
+(function initParticles() {
+  const cv = document.getElementById("canvas");
+  const ctx = cv.getContext("2d");
+  let W, H, pts, raf;
+  function resize() {
+    W = cv.width  = window.innerWidth;
+    H = cv.height = window.innerHeight;
+  }
+  function init() {
+    resize();
+    pts = Array.from({length:45},()=>({
+      x:Math.random()*W, y:Math.random()*H,
+      vx:(Math.random()-.5)*.25, vy:(Math.random()-.5)*.25,
+      r:Math.random()*1.4+.4, a:Math.random()
+    }));
+  }
+  function draw() {
+    ctx.clearRect(0,0,W,H);
+    pts.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy;
+      if(p.x<0)p.x=W; if(p.x>W)p.x=0;
+      if(p.y<0)p.y=H; if(p.y>H)p.y=0;
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(16,185,129,${p.a*.32})`; ctx.fill();
+    });
+    for(let i=0;i<pts.length;i++) for(let j=i+1;j<pts.length;j++){
+      const dx=pts[i].x-pts[j].x, dy=pts[i].y-pts[j].y;
+      const d=Math.sqrt(dx*dx+dy*dy);
+      if(d<105){
+        ctx.beginPath(); ctx.moveTo(pts[i].x,pts[i].y); ctx.lineTo(pts[j].x,pts[j].y);
+        ctx.strokeStyle=`rgba(16,185,129,${(1-d/105)*.065})`;
+        ctx.lineWidth=.5; ctx.stroke();
+      }
+    }
+    raf = requestAnimationFrame(draw);
+  }
+  init(); draw();
+  window.addEventListener("resize", resize);
+})();
+
+/* ═══════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════ */
+function showToast(msg, type="ok") {
+  const s = document.getElementById("toast-stack");
+  const t = document.createElement("div");
+  t.className = `toast ${type}`;
+  const ico = type==="ok"?"✓":type==="err"?"✕":"ℹ";
+  t.innerHTML = `<div class="toast-ico">${ico}</div><span>${msg}</span><button class="toast-x" onclick="this.parentElement.remove()">✕</button>`;
+  s.appendChild(t);
+  setTimeout(()=>{ if(t.parentNode) t.remove(); }, 3200);
+}
+
+/* ═══════════════════════════════════════════
+   CONFIRM
+═══════════════════════════════════════════ */
+let _confirmCb = null;
+function showConfirm(title, body, cb) {
+  document.getElementById("conf-title").textContent = title;
+  document.getElementById("conf-body").innerHTML   = body;
+  _confirmCb = cb;
+  document.getElementById("overlay-confirm").style.display = "flex";
+  document.getElementById("conf-ok").onclick = ()=>{ hideConfirm(); cb(); };
+}
+function hideConfirm() {
+  document.getElementById("overlay-confirm").style.display = "none";
+}
+
+/* ═══════════════════════════════════════════
+   MODAL
+═══════════════════════════════════════════ */
+function showModal(title, html) {
+  document.getElementById("modal-title").textContent = title;
+  document.getElementById("modal-body").innerHTML = html;
+  document.getElementById("overlay-main").style.display = "flex";
+}
+function hideModal() {
+  document.getElementById("overlay-main").style.display = "none";
+}
+function tryCloseModal() {
+  if(isFormDirty()) {
+    showConfirm("تجاهل التعديلات؟",
+      "هناك تعديلات لم يتم حفظها.<br>هل تريد إغلاق النموذج وفقدانها؟",
+      ()=>{ hideModal(); });
+  } else hideModal();
+}
+function overlayClick(e) {
+  if(e.target === document.getElementById("overlay-main")) tryCloseModal();
+}
+
+/* ═══════════════════════════════════════════
+   HAPTIC + UTILS
+═══════════════════════════════════════════ */
+function buzz(ms){ try{ navigator.vibrate && navigator.vibrate(ms||30); }catch(e){} }
+
+// تطبيع الأرقام العربية والفارسية إلى إنجليزية للبحث
+function normalizeDigits(s){
+  if(!s) return "";
+  return String(s)
+    .replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+    .replace(/[۰-۹]/g, d => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
+}
+
+/* ═══════════════════════════════════════════
+   TIME SINCE
+═══════════════════════════════════════════ */
+function timeSince(ts) {
+  const ms = Date.now() - ts;
+  const m = Math.floor(ms/60000);
+  const h = Math.floor(m/60);
+  const d = Math.floor(h/24);
+  if(d>0) return `منذ ${d} يوم`;
+  if(h>0) return `منذ ${h} ساعة`;
+  if(m>0) return `منذ ${m} دقيقة`;
+  return "الآن";
+}
+
+/* ═══════════════════════════════════════════
+   RING SVG
+═══════════════════════════════════════════ */
+function ringSvg(pct, size, stroke, color) {
+  const r=(size-stroke)/2, circ=2*Math.PI*r, dash=circ*(pct/100);
+  return `<svg width="${size}" height="${size}" style="transform:rotate(-90deg)">
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="${stroke}"/>
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="${stroke}"
+      stroke-dasharray="${dash} ${circ}" stroke-linecap="round" class="ring-circle-prog"/>
+  </svg>`;
+}
+
+/* ═══════════════════════════════════════════
+   FORM HTML
+═══════════════════════════════════════════ */
+const DEAL_STATUSES = ["كشف","تفاوض","عقد","مكتمل"];
+
+function formHtml(apt) {
+  const v = apt || {day:DAYS[0],area:AREAS[0],clientName:"",phone:"",propertyNumber:"",notes:"",priority:"medium",status:"كشف",commission:""};
+  const pid = apt ? "edit_"+apt.id : "add_new";
+  return `
+  <div class="fgrid" id="fg_${pid}" data-dirty="0">
+    <div class="fi full">
+      <label>الأولوية</label>
+      <div class="prio-grp">
+        ${Object.entries(PRIO_LBL).map(([k,lbl])=>`
+          <button type="button" class="prio-btn ${v.priority===k?"act-"+k:""}" onclick="setPrio('${pid}','${k}',this);markDirty('${pid}')">
+            <span class="pd" style="background:${PRIO_CLR[k]}"></span>${lbl}
+          </button>`).join("")}
+      </div>
+      <input type="hidden" id="prio_${pid}" value="${v.priority}"/>
+    </div>
+    <div class="frow">
+      <div class="fi">
+        <label>اليوم</label>
+        <select id="day_${pid}" onchange="markDirty('${pid}')">
+          ${DAYS.map(d=>`<option ${v.day===d?"selected":""}>${d}</option>`).join("")}
+        </select>
+      </div>
+      <div class="fi">
+        <label>المنطقة</label>
+        <select id="area_${pid}" onchange="markDirty('${pid}')">
+          ${AREAS.map(a=>`<option ${v.area===a?"selected":""}>${a}</option>`).join("")}
+        </select>
+      </div>
+    </div>
+    <div class="fi full">
+      <label>اسم العميل *</label>
+      <input id="name_${pid}" placeholder="أدخل اسم العميل الكريم" value="${escapeAttr(v.clientName)}" oninput="markDirty('${pid}');validateForm('${pid}')"/>
+    </div>
+    <div class="frow">
+      <div class="fi">
+        <label>رقم الهاتف *</label>
+        <input id="phone_${pid}" type="tel" inputmode="numeric" placeholder="09xxxxxxxx"
+          value="${escapeAttr(v.phone)}"
+          oninput="this.value=this.value.replace(/[^0-9+\-]/g,'');markDirty('${pid}');validateForm('${pid}')"/>
+      </div>
+      <div class="fi">
+        <label>رقم العقار</label>
+        <input id="prop_${pid}" type="text" inputmode="numeric" placeholder="أرقام فقط"
+          value="${escapeAttr(v.propertyNumber||"")}"
+          oninput="this.value=this.value.replace(/[^0-9]/g,'');markDirty('${pid}')"/>
+      </div>
+    </div>
+    <div class="frow">
+      <div class="fi">
+        <label>حالة الصفقة</label>
+        <select id="status_${pid}" onchange="markDirty('${pid}')">
+          ${DEAL_STATUSES.map(s=>`<option ${(v.status||"كشف")===s?"selected":""}>${s}</option>`).join("")}
+        </select>
+      </div>
+      <div class="fi">
+        <label>العمولة المتوقعة</label>
+        <input id="comm_${pid}" type="text" inputmode="numeric" placeholder="بالليرة / الدولار"
+          value="${escapeAttr(v.commission||"")}"
+          oninput="markDirty('${pid}')"/>
+      </div>
+    </div>
+    <div class="fi full">
+      <label>ملاحظات</label>
+      <textarea id="notes_${pid}" rows="2" placeholder="تفاصيل إضافية..." oninput="markDirty('${pid}')">${escapeAttr(v.notes||"")}</textarea>
+    </div>
+    <div class="form-acts">
+      <button class="btn-cancel" onclick="tryCloseModal()">✕ إلغاء</button>
+      <button class="btn-save" id="savebtn_${pid}" onclick="submitForm('${pid}','${apt?apt.id:""}')"
+        ${!v.clientName||!v.phone?"disabled":""}>
+        ✓ ${apt?"حفظ التعديلات":"إضافة الموعد"}
+      </button>
+    </div>
+  </div>`;
+}
+
+function escapeAttr(s){ return String(s||"").replace(/"/g,"&quot;").replace(/</g,"&lt;"); }
+function markDirty(pid){ const el=document.getElementById("fg_"+pid); if(el) el.setAttribute("data-dirty","1"); }
+function isFormDirty(){ const el=document.querySelector("[id^=fg_]"); return el && el.getAttribute("data-dirty")==="1"; }
+
+function setPrio(pid, k, btn) {
+  document.getElementById("prio_"+pid).value = k;
+  btn.closest(".prio-grp").querySelectorAll(".prio-btn").forEach(b=>{
+    b.className = "prio-btn";
+  });
+  btn.className = "prio-btn act-"+k;
+}
+
+function validateForm(pid) {
+  const n = document.getElementById("name_"+pid)?.value.trim();
+  const p = document.getElementById("phone_"+pid)?.value.trim();
+  const btn = document.getElementById("savebtn_"+pid);
+  if(btn) btn.disabled = !(n && p);
+}
+
+function submitForm(pid, editId) {
+  const form = {
+    day:            document.getElementById("day_"+pid).value,
+    area:           document.getElementById("area_"+pid).value,
+    clientName:     document.getElementById("name_"+pid).value.trim(),
+    phone:          document.getElementById("phone_"+pid).value.trim(),
+    propertyNumber: document.getElementById("prop_"+pid).value.trim(),
+    notes:          document.getElementById("notes_"+pid).value.trim(),
+    priority:       document.getElementById("prio_"+pid).value,
+    status:         document.getElementById("status_"+pid)?.value || "كشف",
+    commission:     document.getElementById("comm_"+pid)?.value.trim() || "",
+  };
+  if(!form.clientName || !form.phone) return;
+  buzz(20);
+  if(editId) {
+    STATE.apts = STATE.apts.map(a => a.id===editId ? {...a,...form} : a);
+    STATE.done = STATE.done.map(a => a.id===editId ? {...a,...form} : a);
+    showToast("✦ تم تحديث الموعد");
+  } else {
+    STATE.apts.unshift({...form, id:genId(), createdAt:Date.now()});
+    showToast("✦ تم إضافة الموعد بنجاح");
+  }
+  persist();
+  hideModal();
+  render();
+}
+
+/* ═══════════════════════════════════════════
+   ACTIONS
+═══════════════════════════════════════════ */
+function openAddForm() {
+  showModal("إضافة موعد جديد", formHtml(null));
+}
+function openEditForm(id) {
+  const apt = STATE.apts.find(a=>a.id===id) || STATE.done.find(a=>a.id===id);
+  if(!apt) return;
+  showModal("تعديل بيانات الموعد", formHtml(apt));
+}
+function deleteApt(id, fromDone) {
+  const list = fromDone ? STATE.done : STATE.apts;
+  const apt  = list.find(a=>a.id===id);
+  if(!apt) return;
+  showConfirm(
+    "تأكيد الحذف",
+    `هل أنت متأكد من حذف موعد <strong>${apt.clientName}</strong>؟<br>لا يمكن التراجع عن هذه العملية.`,
+    ()=>{
+      buzz(40);
+      if(fromDone) STATE.done = STATE.done.filter(a=>a.id!==id);
+      else         STATE.apts = STATE.apts.filter(a=>a.id!==id);
+      persist(); render();
+      showToast("تم حذف الموعد", "err");
+    }
+  );
+}
+function completeApt(id) {
+  const apt = STATE.apts.find(a=>a.id===id);
+  if(!apt) return;
+  buzz(30);
+  // Try to get GPS location
+  if(navigator.geolocation) {
+    const btn = document.querySelector(`[data-complete-id="${id}"]`);
+    if(btn) { btn.disabled=true; btn.innerHTML='<span class="loc-spinner"></span> جاري تحديد موقعك...'; }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const loc = { lat: pos.coords.latitude, lng: pos.coords.longitude, acc: Math.round(pos.coords.accuracy) };
+        _doComplete(apt, loc);
+        buzz([20,60,20]);
+        showToast("📍 تم حفظ الموقع مع الكشف ✓");
+      },
+      (err) => {
+        _doComplete(apt, null);
+        showToast("🎯 تم الكشف! (بدون موقع)", "ok");
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
+  } else {
+    _doComplete(apt, null);
+    showToast("🎯 تم الكشف!");
+  }
+}
+
+function _doComplete(apt, loc) {
+  STATE.apts = STATE.apts.filter(a=>a.id!==apt.id);
+  STATE.done.unshift({...apt, completedAt:Date.now(), location: loc || null, status: apt.status==="كشف"?"تفاوض":apt.status});
+  persist(); render(); requestAnimationFrame(applyDayColors);
+}
+function restoreApt(id) {
+  const apt = STATE.done.find(a=>a.id===id);
+  if(!apt) return;
+  showConfirm(
+    "استعادة الموعد",
+    `هل تريد استعادة موعد <strong>${apt.clientName}</strong> إلى قائمة المواعيد القادمة؟`,
+    ()=>{
+      STATE.done = STATE.done.filter(a=>a.id!==id);
+      STATE.apts.unshift({...apt, completedAt:undefined});
+      persist(); render();
+      showToast("↩ تم استعادة الموعد");
+    }
+  );
+}
+
+/* ═══════════════════════════════════════════
+   LOCATION / MAP
+═══════════════════════════════════════════ */
+function viewLocation(id) {
+  const apt = STATE.done.find(a=>a.id===id);
+  if(!apt || !apt.location) return;
+  const {lat, lng, acc} = apt.location;
+  const ac = AREA_CLR[apt.area]||"#10b981";
+
+  const gmapUrl    = `https://maps.google.com/?q=${lat},${lng}`;
+  const gmapNavUrl  = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+  const wazeUrl     = `https://waze.com/ul?ll=${lat},${lng}&navigate=yes`;
+  // Google Maps Embed — satellite + marker
+  const gmapEmbed   = `https://maps.google.com/maps?q=${lat},${lng}&t=k&z=18&ie=UTF8&iwloc=&output=embed`;
+
+  const completedDate = new Date(apt.completedAt).toLocaleDateString("ar-SA", {
+    weekday:"long", year:"numeric", month:"long", day:"numeric"
+  });
+  const completedTime = new Date(apt.completedAt).toLocaleTimeString("ar-SA", {
+    hour:"2-digit", minute:"2-digit"
+  });
+
+  showModal("📍 موقع الكشف", `
+    <div class="map-modal-body">
+      <iframe id="map-iframe"
+        src="${gmapEmbed}"
+        allowfullscreen loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade">
+      </iframe>
+      <div class="map-info">
+        <div class="map-info-row">
+          <span style="font-size:18px">🏠</span>
+          <div>
+            <div style="font-weight:800;color:var(--t1);font-size:18px">${apt.clientName}</div>
+            <div style="font-size:12px;color:var(--t2)">${apt.area} · ${apt.day}</div>
+          </div>
+        </div>
+        <div class="map-info-row">
+          <span>📅</span>
+          <span style="color:var(--t2)">${completedDate} — ${completedTime}</span>
+        </div>
+        <div class="map-info-row">
+          <span>🎯</span>
+          <span class="map-coords">دقة GPS: ±${acc} متر</span>
+        </div>
+        <div class="map-info-row">
+          <span>🗺️</span>
+          <span class="map-coords">${lat.toFixed(6)}, ${lng.toFixed(6)}</span>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+          <a href="${gmapUrl}" target="_blank" class="map-open-btn" style="flex:1;background:linear-gradient(135deg,#4285f4,#34a853)">
+            🗺️ فتح في Google Maps
+          </a>
+          <a href="${gmapNavUrl}" target="_blank" class="map-open-btn" style="flex:1;background:linear-gradient(135deg,#ea4335,#fbbc05)">
+            🧭 ملاحة Google
+          </a>
+          <a href="${wazeUrl}" target="_blank" class="map-open-btn" style="flex:1;background:linear-gradient(135deg,#33ccff,#0099cc)">
+            🚗 Waze
+          </a>
+        </div>
+      </div>
+    </div>
+  `);
+}
+
+function deleteLocation(id) {
+  const apt = STATE.done.find(a=>a.id===id);
+  if(!apt) return;
+  showConfirm("حذف الموقع", `هل تريد حذف الموقع المحفوظ لكشف <strong>${apt.clientName}</strong>؟`, ()=>{
+    STATE.done = STATE.done.map(a => a.id===id ? {...a, location:null} : a);
+    persist(); render(); requestAnimationFrame(applyDayColors);
+    showToast("تم حذف الموقع", "err");
+  });
+}
+
+function renderMapTab() {
+  const withLoc = STATE.done.filter(a=>a.location);
+  if(!withLoc.length) {
+    return `<div class="map-empty">
+      <div class="empty-orb" style="font-size:32px">📍</div>
+      <div class="empty-t">لا توجد مواعيد محددة الموقع</div>
+      <div class="empty-s">عند الضغط على "تم الكشف" وأنت داخل العقار<br>سيتم حفظ الموقع تلقائياً هنا</div>
+    </div>`;
+  }
+
+  const items = withLoc.map(apt=>{
+    const ac  = AREA_CLR[apt.area]||"#10b981";
+    const hue = AREA_HUE[apt.area]||"168";
+    const dt  = new Date(apt.completedAt).toLocaleDateString("ar-SA",{month:"short",day:"numeric"});
+    const tm  = new Date(apt.completedAt).toLocaleTimeString("ar-SA",{hour:"2-digit",minute:"2-digit"});
+    return `
+    <div class="map-item">
+      <div class="map-item-avatar" style="background:var(--surf2);color:var(--t2);border:1px solid var(--bord2);border-radius:11px">
+        ${apt.clientName.charAt(0)}
+      </div>
+      <div class="map-item-info">
+        <div class="map-item-name">${apt.clientName}</div>
+        <div class="map-item-meta">📍 ${apt.area} · ${apt.day}</div>
+        <div class="map-item-meta">🕐 ${dt} — ${tm} · ±${apt.location.acc}م</div>
+        <div class="map-item-meta" style="font-family:monospace;font-size:10px;color:var(--t3)">
+          ${apt.location.lat.toFixed(5)}, ${apt.location.lng.toFixed(5)}
+        </div>
+      </div>
+      <div class="map-item-btns">
+        <button class="map-view-btn" onclick="viewLocation('${apt.id}')">🗺️ عرض</button>
+        <button class="map-del-loc-btn" onclick="deleteLocation('${apt.id}')">✕</button>
+      </div>
+    </div>`;
+  }).join("");
+
+  // Mini summary
+  const areas = [...new Set(withLoc.map(a=>a.area))];
+  return `
+  <div style="background:var(--surf);border:1px solid var(--bord2);border-radius:var(--r2);padding:14px;margin-bottom:14px;display:flex;align-items:center;gap:14px">
+    <div style="text-align:center;flex:1;border-left:1px solid var(--bord)">
+      <div style="font-size:24px;font-weight:900;color:#10b981">${withLoc.length}</div>
+      <div style="font-size:11px;color:var(--t2)">موقع محفوظ</div>
+    </div>
+    <div style="text-align:center;flex:1">
+      <div style="font-size:24px;font-weight:900;color:#3b82f6">${areas.length}</div>
+      <div style="font-size:11px;color:var(--t2)">منطقة مختلفة</div>
+    </div>
+  </div>
+  <div class="map-list">${items}</div>`;
+}
+
+/* ═══════════════════════════════════════════
+   BACKUP & RESTORE
+═══════════════════════════════════════════ */
+function exportBackup() {
+  const data = {
+    version: 2,
+    exportedAt: new Date().toISOString(),
+    apts:  STATE.apts,
+    done:  STATE.done,
+  };
+  const json = JSON.stringify(data, null, 2);
+  const blob = new Blob([json], {type:"application/json"});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement("a");
+  a.href = url;
+  a.download = `كشف-عقاري-${new Date().toLocaleDateString("ar-SA").replace(/\//g,"-")}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("✦ تم تصدير النسخة الاحتياطية", "inf");
+}
+
+function importBackup() {
+  const input = document.createElement("input");
+  input.type  = "file";
+  input.accept= ".json";
+  input.onchange = e => {
+    const file = e.target.files[0]; if(!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        if(!data.apts || !Array.isArray(data.apts)) throw new Error("invalid");
+        showConfirm(
+          "تأكيد الاستيراد",
+          `سيتم استيراد <strong>${data.apts.length}</strong> موعد قادم و<strong>${(data.done||[]).length}</strong> موعد منجز.<br>هل تريد المتابعة؟`,
+          ()=>{
+            STATE.apts = data.apts;
+            STATE.done = data.done || [];
+            persist(); render();
+            showToast(`✦ تم استيراد ${STATE.apts.length + STATE.done.length} موعد`, "inf");
+          }
+        );
+      } catch(err) {
+        showToast("خطأ: الملف غير صالح", "err");
+      }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+function exportCSV() {
+  const rows = [["الاسم","الهاتف","اليوم","المنطقة","العقار","الملاحظات","الأولوية","الحالة","التاريخ"]];
+  [...STATE.apts.map(a=>[...apt2row(a),"قادم"]),...STATE.done.map(a=>[...apt2row(a),"منجز"])].forEach(r=>rows.push(r));
+  const csv = "\uFEFF" + rows.map(r=>r.map(c=>`"${String(c||"").replace(/"/g,'""')}"`).join(",")).join("\n");
+  const blob = new Blob([csv], {type:"text/csv;charset=utf-8"});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement("a");
+  a.href = url;
+  a.download = `كشف-عقاري-${new Date().toLocaleDateString("ar-SA").replace(/\//g,"-")}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("✦ تم تصدير ملف CSV", "inf");
+}
+function apt2row(a) {
+  return [a.clientName,a.phone,a.day,a.area,a.propertyNumber||"",a.notes||"",PRIO_LBL[a.priority||"medium"],new Date(a.createdAt).toLocaleDateString("ar-SA")];
+}
+
+/* ═══════════════════════════════════════════
+   FILTER LIST
+═══════════════════════════════════════════ */
+function filterList(list) {
+  const sqRaw = (STATE.q||"").toLowerCase().trim();
+  const sqN   = normalizeDigits(sqRaw);
+  return list.filter(a=>{
+    let ms = !sqRaw;
+    if(!ms) {
+      const fields = [a.clientName,a.phone,a.area,a.propertyNumber,a.notes,a.status,a.commission];
+      ms = fields.some(v=>{
+        const s = (v||"").toString().toLowerCase();
+        return s.includes(sqRaw) || normalizeDigits(s).includes(sqN);
+      });
+    }
+    const md = STATE.fDay  ==="الكل" || a.day===STATE.fDay;
+    const ma = STATE.fArea ==="الكل" || a.area===STATE.fArea;
+    const mp = STATE.fPrio ==="الكل" || (a.priority||"medium")===STATE.fPrio;
+    return ms&&md&&ma&&mp;
+  });
+}
+
+/* ═══════════════════════════════════════════
+   LATE DETECTION
+═══════════════════════════════════════════ */
+function isLate(apt) {
+  // pending appointment whose day passed since creation
+  if(!apt || !apt.createdAt) return false;
+  const created = new Date(apt.createdAt);
+  const now = new Date();
+  const todayIdx = now.getDay();
+  const aptIdx = DAYS.indexOf(apt.day);
+  if(aptIdx < 0) return false;
+  // diff in days from creation to today
+  const diffDays = Math.floor((now - created) / 86400000);
+  if(diffDays < 1) return false;
+  // if the day passed at least once since creation, it's late
+  const createdIdx = created.getDay();
+  // simple heuristic: more than 7 days OR the appointment's day already happened this week
+  if(diffDays > 7) return true;
+  // count days passed from creation
+  for(let i=1;i<=diffDays;i++){
+    if((createdIdx+i)%7 === aptIdx) return true;
+  }
+  return false;
+}
+
+/* ═══════════════════════════════════════════
+   CARD HTML
+═══════════════════════════════════════════ */
+function cardHtml(apt, isDone) {
+  const hue = AREA_HUE[apt.area]||"168";
+  const clr = AREA_CLR[apt.area]||"#10b981";
+  const pc  = PRIO_CLR[apt.priority||"medium"];
+  const ts  = timeSince(isDone ? apt.completedAt : apt.createdAt);
+  const ini = apt.clientName.charAt(0);
+  const late = !isDone && isLate(apt);
+  const status = apt.status || (isDone?"تفاوض":"كشف");
+  const clientCount = countClientHistory(apt.phone);
+
+  return `
+  <div class="acard${isDone?" done":""}" style="--hue:${hue}">
+    <div class="acard-glow" style="background:radial-gradient(circle,hsla(${hue},70%,50%,.11) 0%,transparent 70%)"></div>
+    <div class="acard-strip" style="background:${pc}"></div>
+    ${isDone?`<div class="done-badge">✓ مكتمل</div>`:""}
+    ${late?`<div class="late-badge">⚠ متأخر</div>`:""}
+    <div class="acard-head">
+      <div class="acard-tags">
+        <span class="tag tag-day">${apt.day}</span>
+        <span class="tag tag-area">${apt.area}</span>
+        <span class="status-pill status-${status}">💼 ${status}</span>
+      </div>
+      <div class="acard-acts">
+        ${!isDone?`<button class="act-btn edit" onclick="openEditForm('${apt.id}')" title="تعديل">✏️</button>`:""}
+        <button class="act-btn del" onclick="deleteApt('${apt.id}',${isDone})" title="حذف">🗑</button>
+      </div>
+    </div>
+    <div class="acard-client">
+      <div class="avatar" style="background:var(--surf2);color:var(--t2);border:1px solid var(--bord2)">${ini}</div>
+      <div style="flex:1">
+        <div class="client-name">${apt.clientName}</div>
+        <div class="client-time">🕐 ${ts}${clientCount>1?` · 🔁 ${clientCount} مواعيد لهذا العميل`:""}</div>
+      </div>
+    </div>
+    <div class="acard-details">
+      ${apt.phone?`<a class="det det-call" href="tel:${apt.phone}" onclick="event.stopPropagation()">📞 ${apt.phone}</a>`:""}
+      ${apt.propertyNumber?`<span class="det">🏠 ${apt.propertyNumber}</span>`:""}
+      <span class="det">${PRIO_LBL[apt.priority||"medium"]}</span>
+      ${apt.commission?`<span class="det">💰 ${apt.commission}</span>`:""}
+      ${apt.notes?`<span class="det full">📝 ${apt.notes}</span>`:""}
+    </div>
+
+    <div class="share-row">
+      <button class="share-btn wa" onclick="shareWhatsApp('${apt.id}',${isDone})" title="مشاركة عبر واتساب">
+        💬 واتساب
+      </button>
+      <button class="share-btn vcard" onclick="saveContact('${apt.id}',${isDone})" title="حفظ في جهات اتصال الهاتف">
+        📇 حفظ جهة
+      </button>
+      <button class="share-btn client" onclick="showClientProfile('${escapeAttr(apt.phone)}')" title="ملف العميل">
+        👤 ملف العميل
+      </button>
+    </div>
+
+    ${!isDone
+      ? `<button class="btn-complete" data-complete-id="${apt.id}" onclick="completeApt('${apt.id}')" style="margin-top:8px">✅ تم الكشف</button>`
+      : `<div style="display:flex;flex-direction:column;gap:7px;margin-top:8px">
+          ${apt.location
+            ? `<button class="loc-badge saved" onclick="viewLocation('${apt.id}')" style="justify-content:center;padding:7px">
+                📍 عرض موقع الكشف على الخريطة
+               </button>`
+            : `<div class="loc-badge" style="justify-content:center;cursor:default;opacity:.5">
+                📍 لا يوجد موقع محفوظ
+               </div>`
+          }
+          <button class="btn-restore" onclick="restoreApt('${apt.id}')">↩ استعادة للقائمة</button>
+         </div>`
+    }
+  </div>`;
+}
+
+/* ═══════════════════════════════════════════
+   ACCORDION TOGGLE
+═══════════════════════════════════════════ */
+// track which days are collapsed: default all expanded
+if(!STATE.collapsed) STATE.collapsed = {};
+
+function applyDayColors() {
+  // colors now neutral — no per-day coloring needed
+}
+function hexToRgba(hex, a) {
+  hex = hex.replace("#","");
+  if(hex.length === 3) hex = hex.split("").map(c=>c+c).join("");
+  const r=parseInt(hex.slice(0,2),16), g=parseInt(hex.slice(2,4),16), b=parseInt(hex.slice(4,6),16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+
+function toggleDay(day) {
+  STATE.collapsed[day] = !STATE.collapsed[day];
+  // toggle class without full re-render for smoothness
+  const el = document.getElementById("acc_"+day.replace(/\s/g,"_"));
+  if(el) {
+    if(STATE.collapsed[day]) el.classList.add("collapsed");
+    else el.classList.remove("collapsed");
+  }
+}
+
+/* ═══════════════════════════════════════════
+   RENDER BY DAY
+═══════════════════════════════════════════ */
+function renderByDay(list, isDone) {
+  const todayIdx  = new Date().getDay();
+  const todayName = DAYS[todayIdx];
+
+  // group by day
+  const groups = {};
+  DAYS.forEach(d => groups[d] = []);
+  list.forEach(a => {
+    if(groups[a.day]) groups[a.day].push(a);
+    else groups[DAYS[0]].push(a);
+  });
+
+  // check if ANY day has cards (for "all empty" state)
+  const hasAny = DAYS.some(d => groups[d].length > 0);
+
+  if(!hasAny) {
+    return `
+    <div class="empty-box">
+      <div class="empty-orb">${isDone?"✅":"📅"}</div>
+      <div class="empty-t">${
+        isDone
+          ? (STATE.done.length===0 ? "لا توجد كشوفات منجزة" : "لا نتائج مطابقة")
+          : (STATE.apts.length===0 ? "لا توجد مواعيد بعد"   : "لا نتائج مطابقة")
+      }</div>
+      <div class="empty-s">${
+        !isDone && STATE.apts.length===0
+          ? "ابدأ بإضافة أول موعد بالضغط على زر موعد جديد"
+          : "جرب تغيير معايير البحث أو الفلاتر"
+      }</div>
+      ${!isDone && STATE.apts.length===0
+        ? `<button class="btn-save" onclick="openAddForm()">➕ إضافة أول موعد</button>`
+        : ""}
+    </div>`;
+  }
+
+  let html = "";
+  DAYS.forEach((day, idx) => {
+    const dc       = DAY_COLORS[idx];
+    const cards    = groups[day];
+    const isToday  = day === todayName;
+    // empty days collapsed by default unless today
+    const defCollapsed = cards.length === 0 && !isToday;
+    if(STATE.collapsed[day] === undefined) STATE.collapsed[day] = defCollapsed;
+    const collapsed = STATE.collapsed[day];
+    const accId    = "acc_" + day.replace(/[\s]/g,"_");
+    const hasCards = cards.length > 0;
+
+    html += `
+    <div class="day-section">
+      <div class="day-accordion${collapsed?" collapsed":""}"
+           id="${accId}"
+           style="--day-clr:${dc}">
+        <div class="day-header" onclick="toggleDay('${day}')">
+          <div class="day-dot"></div>
+          <span class="day-name">${day}</span>
+          ${isToday ? `<span class="today-tag">📍 اليوم</span>` : ""}
+          ${hasCards ? `<span class="day-count">${cards.length} موعد</span>` : `<span style="font-size:13px;color:var(--t3);margin-right:auto">فارغ</span>`}
+          <span class="day-chevron">&#8964;</span>
+        </div>
+        <div class="day-body">
+          ${hasCards
+            ? `<div class="cards-grid">${
+                cards.map((a,i)=>`<div style="animation-delay:${i*35}ms">${cardHtml(a,isDone)}</div>`).join("")
+              }</div>`
+            : `<div class="day-empty">لا توجد مواعيد لهذا اليوم</div>`
+          }
+        </div>
+      </div>
+    </div>`;
+  });
+
+  return html;
+}
+
+/* ═══════════════════════════════════════════
+   STATS PAGE
+═══════════════════════════════════════════ */
+function renderStats() {
+  const apts = STATE.apts, done = STATE.done;
+  const maxArea = Math.max(...AREAS.map(a=>apts.filter(x=>x.area===a).length+done.filter(x=>x.area===a).length), 1);
+  const maxDay  = Math.max(...DAYS.map(d=>apts.filter(x=>x.day===d).length+done.filter(x=>x.day===d).length), 1);
+
+  const areaCards = AREAS.map(area=>{
+    const p=apts.filter(a=>a.area===area).length;
+    const d=done.filter(a=>a.area===area).length;
+    const total=p+d; if(!total) return "";
+    const pct=Math.round((d/total)*100);
+    const clr=AREA_CLR[area];
+    return `
+    <div class="area-card">
+      <div class="area-card-head">
+        <span class="area-card-name" style="color:${clr}">${area}</span>
+        <div style="position:relative;width:44px;height:44px">
+          ${ringSvg(pct,44,5,clr)}
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff">${pct}%</div>
+        </div>
+      </div>
+      <div class="area-nums">
+        <span class="anum"><b style="color:#3b82f6">${p}</b> قادم</span>
+        <span class="anum"><b style="color:#10b981">${d}</b> منجز</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${clr}"></div></div>
+    </div>`;
+  }).join("");
+
+  const dayBars = DAYS.map((day,idx)=>{
+    const p=apts.filter(a=>a.day===day).length;
+    const d=done.filter(a=>a.day===day).length;
+    return `
+    <div class="day-row">
+      <span class="day-lbl">${day}</span>
+      <div class="day-track">
+        ${d>0?`<div class="day-seg" style="width:${(d/maxDay)*100}%;background:linear-gradient(90deg,#10b981,#0d9488)"></div>`:""}
+        ${p>0?`<div class="day-seg" style="width:${(p/maxDay)*100}%;background:linear-gradient(90deg,#3b82f6,#6366f1)"></div>`:""}
+      </div>
+      <span class="day-tot">${p+d||"—"}</span>
+    </div>`;
+  }).join("");
+
+  const prioStats = Object.entries(PRIO_LBL).map(([k,lbl])=>{
+    const count=apts.filter(a=>(a.priority||"medium")===k).length;
+    const pct=apts.length?Math.round((count/apts.length)*100):0;
+    return `
+    <div style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px">
+        <span style="color:${PRIO_CLR[k]};font-weight:700">${lbl}</span>
+        <span style="color:${PRIO_CLR[k]};font-weight:700">${count}</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${PRIO_CLR[k]}"></div></div>
+    </div>`;
+  }).join("");
+
+  return `
+  <div class="stats-page">
+    <div class="sp-card">
+      <div class="sp-title"><span class="ico">📍</span> الكشوفات حسب المنطقة</div>
+      ${areaCards ? `<div class="area-grid">${areaCards}</div>` : `<div style="text-align:center;color:var(--t2);padding:20px">لا توجد بيانات بعد</div>`}
+    </div>
+    <div class="sp-card">
+      <div class="sp-title"><span class="ico">📅</span> الكشوفات حسب اليوم</div>
+      <div class="day-bars">${dayBars}</div>
+      <div class="legend">
+        <span class="leg"><span class="leg-dot" style="background:#10b981"></span>منجز</span>
+        <span class="leg"><span class="leg-dot" style="background:#3b82f6"></span>قادم</span>
+      </div>
+    </div>
+    <div class="sp-card">
+      <div class="sp-title"><span class="ico">🏆</span> توزيع الأولويات</div>
+      ${prioStats}
+    </div>
+  </div>`;
+}
+
+/* ═══════════════════════════════════════════
+   BACKUP PAGE
+═══════════════════════════════════════════ */
+function renderBackup() {
+  const total = STATE.apts.length + STATE.done.length;
+  return `
+  <div>
+    <div class="backup-section">
+      <div class="section-title"><span>💾</span> النسخ الاحتياطي والاستيراد</div>
+      <div class="backup-btns">
+        <button class="btn-backup export" onclick="exportBackup()">
+          📤 تصدير نسخة احتياطية
+        </button>
+        <button class="btn-backup import" onclick="importBackup()">
+          📥 استيراد نسخة احتياطية
+        </button>
+        <button class="btn-backup csv" onclick="exportCSV()">
+          📊 تصدير كـ CSV
+        </button>
+      </div>
+      <div class="backup-info">
+        <strong>📌 تعليمات النسخ الاحتياطي:</strong><br>
+        • <strong>تصدير:</strong> يحفظ كل البيانات في ملف JSON يمكن حفظه في أي مكان.<br>
+        • <strong>استيراد:</strong> يستعيد البيانات من ملف JSON محفوظ مسبقاً.<br>
+        • <strong>CSV:</strong> يصدّر جدولاً يمكن فتحه في Excel.<br>
+        • إجمالي المواعيد المحفوظة: <strong style="color:var(--em)">${total} موعد</strong>
+        (${STATE.apts.length} قادم · ${STATE.done.length} منجز)
+      </div>
+    </div>
+
+    <div class="backup-section">
+      <div class="section-title"><span>🔔</span> الإشعارات والمزامنة</div>
+      <div class="backup-btns">
+        <button class="btn-backup export" onclick="requestNotifications()" style="background:rgba(139,92,246,.1);color:#8b5cf6;border-color:rgba(139,92,246,.3)">
+          🔔 تفعيل إشعارات مواعيد اليوم
+        </button>
+        <button class="btn-backup import" onclick="checkTodayAppointments()" style="background:rgba(59,130,246,.1);color:#3b82f6;border-color:rgba(59,130,246,.3)">
+          📅 فحص مواعيد اليوم الآن
+        </button>
+      </div>
+      <div class="backup-info">
+        <strong>📌 معلومات الإشعارات:</strong><br>
+        • عند التفعيل ستصلك تنبيهات بمواعيد يومك عند فتح التطبيق.<br>
+        • يعمل التطبيق بالكامل بدون إنترنت — كل البيانات محفوظة على جهازك.<br>
+        • حالة الإشعارات: <strong style="color:var(--em)" id="notif-status">${"Notification" in window ? (typeof Notification !== "undefined" && Notification.permission === "granted" ? "✓ مفعّلة" : "غير مفعّلة") : "غير مدعومة"}</strong>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ═══════════════════════════════════════════
+   MAIN RENDER
+═══════════════════════════════════════════ */
+function render() {
+  document.documentElement.setAttribute("data-theme", STATE.dark ? "dark" : "light");
+
+  const apts  = filterList(STATE.apts);
+  const done  = filterList(STATE.done);
+  const total = STATE.apts.length + STATE.done.length;
+  const rate  = total===0 ? 0 : Math.round((STATE.done.length/total)*100);
+  const todayDay   = DAYS[new Date().getDay()];
+  const todayCount = STATE.apts.filter(a=>a.day===todayDay).length;
+  const activeF    = [STATE.fDay!=="الكل",STATE.fArea!=="الكل",STATE.fPrio!=="الكل"].filter(Boolean).length;
+
+  /* STAT COLORS */
+  const statCards = [
+    {ico:"📅",label:"المواعيد القادمة",v:STATE.apts.length,sub:todayCount>0?`${todayCount} منها اليوم`:null},
+    {ico:"✅",label:"تم الكشف",        v:STATE.done.length, sub:null},
+    {ico:"📊",label:"نسبة الإنجاز",    v:`${rate}%`,        sub:null},
+    {ico:"📍",label:"مناطق نشطة",      v:new Set(STATE.apts.map(a=>a.area)).size, sub:null},
+  ].map(s=>`
+    <div class="stat-card">
+      <div class="stat-ico">${s.ico}</div>
+      <div>
+        <div class="stat-v">${s.v}</div>
+        <div class="stat-l">${s.label}</div>
+        ${s.sub?`<div class="stat-sub">${s.sub}</div>`:""}
+      </div>
+    </div>`).join("");
+
+  const tabs = [
+    {id:"pending", label:"المواعيد القادمة", ico:"📅", count:STATE.apts.length},
+    {id:"done",    label:"تم الكشف",         ico:"✅", count:STATE.done.length},
+    {id:"stats",   label:"الإحصائيات",       ico:"📊", count:null},
+    {id:"backup",  label:"النسخ الاحتياطي",  ico:"💾", count:null},
+      {id:"map",     label:"الخريطة",   ico:"📍", count: STATE.done.filter(a=>a.location).length||null},
+  ].map(t=>`
+    <button class="tab-btn ${STATE.tab===t.id?"active":""}" onclick="setTab('${t.id}')">
+      ${t.ico} ${t.label}
+      ${t.count!==null&&t.count>0?`<span class="tbadge${t.id==="done"?" g":""}">${t.count}</span>`:""}
+    </button>`).join("");
+
+  let content = "";
+  if(STATE.tab==="pending") content = renderByDay(apts, false);
+  else if(STATE.tab==="done") content = renderByDay(done, true);
+  else if(STATE.tab==="stats") content = renderStats();
+  else if(STATE.tab==="backup") content = renderBackup();
+  else if(STATE.tab==="map")    content = renderMapTab();
+
+  document.getElementById("app").innerHTML = `
+  <header class="hdr">
+    <div class="hdr-inner">
+      <div class="logo-wrap">
+        <div class="logo-icon">🏠<div class="logo-ring"></div></div>
+        <div>
+          <div class="brand-t">الكشف العقاري</div>
+          <div class="brand-s">نظام إدارة المواعيد</div>
+        </div>
+      </div>
+      <div class="hdr-btns">
+        ${todayCount>0?`<button class="route-btn" onclick="openDailyRoute()" title="افتح مسار مواعيد اليوم على الخريطة">🚗 مسار ${todayCount}</button>`:""}
+        <button class="ib" onclick="toggleTheme()" title="المظهر">${STATE.dark?"☀️":"🌙"}</button>
+        <button class="btn-new" onclick="openAddForm()">➕ <span>موعد جديد</span></button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="stat-cards">${statCards}</div>
+      <div class="ring-wrap">
+        <div class="ring-box">
+          ${ringSvg(rate,88,8,"#10b981")}
+          <div class="ring-num"><span class="rv">${rate}%</span></div>
+        </div>
+        <div class="ring-label">
+          <div class="rlv">${total}</div>
+          <div class="rls">إجمالي</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="tabs-bar">
+    <div class="tabs-pill">${tabs}</div>
+    <div class="tab-tools">
+      ${(STATE.tab==="pending"||STATE.tab==="done")?`
+        <button class="ib" onclick="collapseAll()" title="طي الكل">⊖</button>
+        <button class="ib" onclick="expandAll()"   title="فتح الكل">⊕</button>
+      `:""}
+      <button class="ib ${STATE.showFilters?"on":""}" onclick="toggleFilters()" title="الفلاتر">
+        🔍${activeF>0?`<sup style="color:var(--em);font-size:10px;font-weight:800">${activeF}</sup>`:""}
+      </button>
+    </div>
+  </div>
+
+  <div class="filter-panel${STATE.showFilters?" open":""}">
+    <div class="filter-inner">
+      <div class="search-box">
+        <span class="sico">🔍</span>
+        <input class="search-inp" placeholder="بحث باسم، هاتف، منطقة..."
+          value="${STATE.q}" oninput="setQ(this.value)"/>
+        ${STATE.q?`<button class="search-clr" onclick="setQ('')">✕</button>`:""}
+      </div>
+      <select class="fsel" onchange="setFDay(this.value)">
+        <option value="الكل" ${STATE.fDay==="الكل"?"selected":""}>كل الأيام</option>
+        ${DAYS.map(d=>`<option ${STATE.fDay===d?"selected":""}>${d}</option>`).join("")}
+      </select>
+      <select class="fsel" onchange="setFArea(this.value)">
+        <option value="الكل" ${STATE.fArea==="الكل"?"selected":""}>كل المناطق</option>
+        ${AREAS.map(a=>`<option ${STATE.fArea===a?"selected":""}>${a}</option>`).join("")}
+      </select>
+      <select class="fsel" onchange="setFPrio(this.value)">
+        <option value="الكل" ${STATE.fPrio==="الكل"?"selected":""}>كل الأولويات</option>
+        ${Object.entries(PRIO_LBL).map(([k,v])=>`<option value="${k}" ${STATE.fPrio===k?"selected":""}>${v}</option>`).join("")}
+      </select>
+      ${activeF>0?`<button class="btn-clr" onclick="clearFilters()">مسح الكل</button>`:""}
+    </div>
+  </div>
+
+  <main class="main">${content}</main>`;
+}
+
+/* ═══════════════════════════════════════════
+   UI ACTIONS
+═══════════════════════════════════════════ */
+function setTab(t)   { STATE.tab=t; STATE.collapsed={}; render(); requestAnimationFrame(applyDayColors); }
+function toggleTheme(){ STATE.dark=!STATE.dark; persist(); render(); requestAnimationFrame(applyDayColors); }
+function toggleFilters(){ STATE.showFilters=!STATE.showFilters; render(); }
+function setQ(v)     { STATE.q=v; render(); requestAnimationFrame(applyDayColors); }
+function collapseAll() { DAYS.forEach(d=>STATE.collapsed[d]=true);  render(); requestAnimationFrame(applyDayColors); }
+function expandAll()   { DAYS.forEach(d=>STATE.collapsed[d]=false); render(); requestAnimationFrame(applyDayColors); }
+function setFDay(v)  { STATE.fDay=v; render(); requestAnimationFrame(applyDayColors); }
+function setFArea(v) { STATE.fArea=v; render(); requestAnimationFrame(applyDayColors); }
+function setFPrio(v) { STATE.fPrio=v; render(); requestAnimationFrame(applyDayColors); }
+function clearFilters(){ STATE.q=""; STATE.fDay="الكل"; STATE.fArea="الكل"; STATE.fPrio="الكل"; render(); requestAnimationFrame(applyDayColors); }
+
+/* ═══════════════════════════════════════════
+   KEYBOARD
+═══════════════════════════════════════════ */
+document.addEventListener("keydown", e=>{
+  if(e.key==="Escape") { hideModal(); hideConfirm(); }
+});
+
+/* ═══════════════════════════════════════════
+   SERVICE WORKER + PWA FEATURES
+═══════════════════════════════════════════ */
+let swReg = null;
+
+if("serviceWorker" in navigator) {
+  window.addEventListener("load", async () => {
+    try {
+      swReg = await navigator.serviceWorker.register("sw.js");
+      console.log("SW registered ✓");
+
+      // ── استقبال رسائل من SW ──
+      navigator.serviceWorker.addEventListener("message", e => {
+        if(e.data?.type === "SYNC_COMPLETE")
+          showToast("تمت المزامنة", "inf");
+        if(e.data?.type === "PERIODIC_CHECK")
+          checkTodayAppointments();
+      });
+
+      // ── تفعيل Periodic Background Sync ──
+      if("periodicSync" in swReg) {
+        try {
+          const status = await navigator.permissions.query({ name:"periodic-background-sync" });
+          if(status.state === "granted") {
+            await swReg.periodicSync.register("check-appointments", {
+              minInterval: 24 * 60 * 60 * 1000 // مرة يومياً
+            });
+            console.log("Periodic Sync registered ✓");
+          }
+        } catch(err) { console.log("Periodic Sync:", err.message); }
+      }
+
+      // ── تفعيل Background Sync ──
+      if("sync" in swReg) {
+        window.addEventListener("online", async () => {
+          try {
+            await swReg.sync.register("sync-appointments");
+          } catch(err) {}
+        });
+      }
+
+    } catch(e) { console.log("SW error:", e); }
+  });
+}
+
+/* ── طلب إذن الإشعارات ── */
+async function requestNotifications() {
+  if(!("Notification" in window)) {
+    showToast("متصفحك لا يدعم الإشعارات", "err"); return;
+  }
+  if(Notification.permission === "granted") {
+    showToast("الإشعارات مفعّلة بالفعل ✓", "inf");
+    scheduleAppointmentReminders();
+    return;
+  }
+  const perm = await Notification.requestPermission();
+  if(perm === "granted") {
+    showToast("✓ تم تفعيل الإشعارات", "ok");
+    scheduleAppointmentReminders();
+  } else {
+    showToast("لم يتم السماح بالإشعارات", "err");
+  }
+}
+
+/* ── تحديد مواعيد اليوم وإشعار ── */
+function checkTodayAppointments() {
+  const today = DAYS[new Date().getDay()];
+  const todayApts = STATE.apts.filter(a => a.day === today);
+  if(todayApts.length > 0 && Notification.permission === "granted") {
+    new Notification("📅 مواعيد اليوم — الكشف العقاري", {
+      body: `لديك ${todayApts.length} موعد اليوم (${today})`,
+      icon: "icons/icon-192.png",
+      badge: "icons/icon-96.png",
+      dir: "rtl", lang: "ar",
+      tag: "today-check"
+    });
+  }
+}
+
+/* ── جدولة تذكير يومي ── */
+function scheduleAppointmentReminders() {
+  // تذكير فوري إذا هناك مواعيد اليوم
+  checkTodayAppointments();
+}
+
+/* ── تنبيه عند استعادة الاتصال ── */
+window.addEventListener("online",  () => showToast("✓ عاد الاتصال بالإنترنت", "ok"));
+window.addEventListener("offline", () => showToast("⚡ وضع بدون إنترنت — التطبيق يعمل", "inf"));
+
+/* ═══════════════════════════════════════════
+   NEW FEATURES — vCard / WhatsApp / Client / Route / Auto-Backup
+═══════════════════════════════════════════ */
+function findApt(id) {
+  return STATE.apts.find(a=>a.id===id) || STATE.done.find(a=>a.id===id);
+}
+function countClientHistory(phone){
+  if(!phone) return 0;
+  return STATE.apts.filter(a=>a.phone===phone).length + STATE.done.filter(a=>a.phone===phone).length;
+}
+
+/* ── حفظ جهة اتصال (vCard) ── */
+function saveContact(id) {
+  const apt = findApt(id);
+  if(!apt) return;
+  buzz(20);
+  const safeName = (apt.clientName||"عميل").replace(/\n/g," ");
+  const phone = (apt.phone||"").replace(/[^\d+]/g,"");
+  const note = [
+    `موعد: ${apt.day||""} - ${apt.area||""}`,
+    apt.propertyNumber?`رقم العقار: ${apt.propertyNumber}`:"",
+    apt.notes||""
+  ].filter(Boolean).join("\\n");
+  const vcf = [
+    "BEGIN:VCARD",
+    "VERSION:3.0",
+    `N;CHARSET=UTF-8:${safeName};;;;`,
+    `FN;CHARSET=UTF-8:${safeName}`,
+    `TEL;TYPE=CELL:${phone}`,
+    `ORG;CHARSET=UTF-8:الكشف العقاري`,
+    `TITLE;CHARSET=UTF-8:عميل - ${apt.area||""}`,
+    note?`NOTE;CHARSET=UTF-8:${note}`:"",
+    "END:VCARD"
+  ].filter(Boolean).join("\r\n");
+
+  const blob = new Blob([vcf], {type:"text/vcard;charset=utf-8"});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement("a");
+  a.href = url;
+  a.download = `${safeName}.vcf`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url), 1500);
+  showToast("📇 تم تنزيل جهة الاتصال — افتحها لإضافتها للهاتف", "inf");
+}
+
+/* ── مشاركة الموعد عبر واتساب ── */
+function shareWhatsApp(id, isDone) {
+  const apt = findApt(id);
+  if(!apt) return;
+  buzz(15);
+  const lines = [
+    `🏠 *الكشف العقاري*`,
+    ``,
+    `👤 العميل: ${apt.clientName}`,
+    `📅 اليوم: ${apt.day}`,
+    `📍 المنطقة: ${apt.area}`,
+    apt.propertyNumber?`🔢 رقم العقار: ${apt.propertyNumber}`:"",
+    apt.status?`💼 الحالة: ${apt.status}`:"",
+    apt.notes?`📝 ملاحظات: ${apt.notes}`:"",
+  ].filter(Boolean);
+
+  if(apt.location){
+    lines.push("");
+    lines.push(`🗺️ الموقع: https://maps.google.com/?q=${apt.location.lat},${apt.location.lng}`);
+  }
+  const text = lines.join("\n");
+  const phone = (apt.phone||"").replace(/[^\d]/g,"");
+  // واتساب: إن وُجد رقم، أرسل مباشرة، وإلا فتح مشاركة عامة
+  const url = phone
+    ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}`
+    : `https://wa.me/?text=${encodeURIComponent(text)}`;
+  window.open(url, "_blank");
+}
+
+/* ── ملف العميل (حسب الهاتف) ── */
+function showClientProfile(phone) {
+  if(!phone) { showToast("لا يوجد رقم لهذا العميل","err"); return; }
+  const matches = [
+    ...STATE.apts.map(a=>({...a, _state:"pending"})),
+    ...STATE.done.map(a=>({...a, _state:"done"}))
+  ].filter(a=>a.phone===phone);
+  if(!matches.length){ showToast("لا توجد سجلات","inf"); return; }
+  const name = matches[0].clientName;
+  const totalDone = matches.filter(m=>m._state==="done").length;
+  const totalPending = matches.length - totalDone;
+  const totalComm = matches.map(m=>parseFloat((m.commission||"").replace(/[^\d.]/g,""))).filter(x=>!isNaN(x)).reduce((a,b)=>a+b,0);
+
+  const items = matches.map(m=>{
+    const dt = m._state==="done"
+      ? new Date(m.completedAt).toLocaleDateString("ar-SA")
+      : `${m.day} (مجدول)`;
+    const status = m.status || (m._state==="done"?"مكتمل":"كشف");
+    return `
+    <div class="client-history-item">
+      <div style="font-size:22px">${m._state==="done"?"✅":"📅"}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:800;color:var(--t1)">${m.area} · ${dt}</div>
+        <div class="client-history-meta">${m.propertyNumber?`🏠 ${m.propertyNumber} · `:""}${m.notes||""}</div>
+      </div>
+      <span class="status-pill status-${status} client-history-status">${status}</span>
+    </div>`;
+  }).join("");
+
+  showModal(`👤 ملف العميل: ${name}`, `
+    <div style="display:flex;gap:10px;margin-bottom:14px">
+      <div style="flex:1;background:var(--surf);padding:12px;border-radius:10px;border:1px solid var(--bord2);text-align:center">
+        <div style="font-size:22px;font-weight:900;color:#3b82f6">${totalPending}</div>
+        <div style="font-size:12px;color:var(--t2)">قادم</div>
+      </div>
+      <div style="flex:1;background:var(--surf);padding:12px;border-radius:10px;border:1px solid var(--bord2);text-align:center">
+        <div style="font-size:22px;font-weight:900;color:#10b981">${totalDone}</div>
+        <div style="font-size:12px;color:var(--t2)">منجز</div>
+      </div>
+      ${totalComm?`
+      <div style="flex:1;background:var(--surf);padding:12px;border-radius:10px;border:1px solid var(--bord2);text-align:center">
+        <div style="font-size:18px;font-weight:900;color:#f59e0b">${totalComm.toLocaleString()}</div>
+        <div style="font-size:12px;color:var(--t2)">عمولات</div>
+      </div>`:""}
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:14px">
+      <a href="tel:${phone}" class="share-btn" style="flex:1;text-decoration:none;justify-content:center;padding:11px">📞 اتصال</a>
+      <button class="share-btn wa" style="flex:1;justify-content:center;padding:11px" onclick="window.open('https://wa.me/${phone.replace(/[^\\d]/g,'')}', '_blank')">💬 واتساب</button>
+    </div>
+    <div style="font-size:14px;font-weight:700;color:var(--t2);margin-bottom:8px">📜 السجل (${matches.length})</div>
+    ${items}
+  `);
+}
+
+/* ── مسار اليوم على خرائط جوجل ── */
+function openDailyRoute() {
+  const today = DAYS[new Date().getDay()];
+  // المواعيد القادمة لليوم — نعطي الأولوية لمن لديه موقع من زيارة سابقة لنفس المنطقة
+  const todayApts = STATE.apts.filter(a=>a.day===today);
+  if(!todayApts.length){ showToast("لا توجد مواعيد اليوم","inf"); return; }
+
+  // ابحث عن أي إحداثيات معروفة لكل منطقة من السجل المنجز
+  const areaLoc = {};
+  STATE.done.filter(a=>a.location).forEach(a=>{
+    if(!areaLoc[a.area]) areaLoc[a.area] = a.location;
+  });
+
+  const stops = todayApts
+    .sort((a,b)=>{
+      const order={high:0,medium:1,low:2};
+      return (order[a.priority||"medium"]) - (order[b.priority||"medium"]);
+    })
+    .map(a=>{
+      const loc = areaLoc[a.area];
+      return loc ? `${loc.lat},${loc.lng}` : encodeURIComponent(a.area+", دمشق, سوريا");
+    });
+
+  if(!stops.length){ showToast("لا توجد محطات","inf"); return; }
+
+  // Google Maps Directions multi-stop
+  const origin = "Current+Location";
+  const destination = stops[stops.length-1];
+  const waypoints = stops.slice(0,-1).join("|");
+  let url = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}&travelmode=driving`;
+  if(waypoints) url += `&waypoints=${waypoints}`;
+  window.open(url, "_blank");
+  showToast(`🚗 تم فتح مسار ${stops.length} محطة`, "inf");
+}
+
+/* ── النسخ الاحتياطي التلقائي (تذكير كل 7 أيام) ── */
+function checkAutoBackup(){
+  try{
+    const last = parseInt(localStorage.getItem("re_last_backup")||"0",10);
+    const total = STATE.apts.length + STATE.done.length;
+    if(total < 3) return;
+    const days = (Date.now() - last) / 86400000;
+    if(days < 7) return;
+    setTimeout(()=>{
+      showConfirm("💾 وقت النسخ الاحتياطي",
+        `مر أكثر من 7 أيام على آخر نسخة احتياطية.<br>لديك <strong>${total}</strong> موعد محفوظ.<br><br>هل تريد تصدير نسخة الآن؟`,
+        ()=>{ exportBackup(); localStorage.setItem("re_last_backup", String(Date.now())); });
+    }, 1500);
+  } catch(e){}
+}
+// hook into existing exportBackup to record timestamp
+const _origExportBackup = exportBackup;
+exportBackup = function(){
+  _origExportBackup();
+  localStorage.setItem("re_last_backup", String(Date.now()));
+};
+
+/* ═══════════════════════════════════════════
+   BOOT
+═══════════════════════════════════════════ */
+loadStorage();
+render();
+requestAnimationFrame(applyDayColors);
+checkAutoBackup();
+</script>
+</body>
+</html>
